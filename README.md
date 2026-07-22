@@ -37,6 +37,30 @@ existante doit tourner avant que vous y touchiez.**
 
 ---
 
+## 🗄️ Migrations BDD (Alembic)
+
+Le schéma est versionné par Alembic. La table `mesures_iot` est ajoutée par
+la migration `caa488275612` (revises `0001`).
+
+```bash
+# Appliquer toutes les migrations jusqu'à la dernière
+alembic upgrade head
+
+# Voir la version courante de la BDD
+alembic current
+
+# Rollback : annuler la dernière migration
+alembic downgrade -1
+
+# Réappliquer après un rollback
+alembic upgrade head
+```
+
+Le rollback (`downgrade -1`) supprime la table `mesures_iot` et ramène la BDD
+à la révision `0001`. Il est réversible : `upgrade head` la recrée.
+
+---
+
 ## 📁 Structure du repo
 
 ```
@@ -81,49 +105,6 @@ M3-B2-acerox-<binome>/
 
 ---
 
-## 📚 Mini-cours d'appui
-
-Cf. [`./ressources/`](./ressources/) — 5 mini-cours, lecture juste-à-temps.
-
-| Tâche | Mini-cours |
-|---|---|
-| Modèles SQLAlchemy | [`01_SQLAlchemy_ORM_essentiel.md`](./ressources/01_SQLAlchemy_ORM_essentiel.md) |
-| Migration Alembic | [`02_Alembic_migration_essentiel.md`](./ressources/02_Alembic_migration_essentiel.md) |
-| Ingestion idempotente | [`03_Ingestion_idempotente_essentiel.md`](./ressources/03_Ingestion_idempotente_essentiel.md) |
-| Tests pipeline | [`04_Tests_pipeline_essentiel.md`](./ressources/04_Tests_pipeline_essentiel.md) |
-| Pair-coding Git binôme | [`05_Pair_coding_git_essentiel.md`](./ressources/05_Pair_coding_git_essentiel.md) |
-
-### 📄 Documents fournis par Acerox (lecture seule, avant de coder)
-
-| Document | Rôle |
-|---|---|
-| [`fiche_modele_acerox.md`](./ressources/fiche_modele_acerox.md) | À *qui* vous livrez : le modèle de prédiction NC déjà en production |
-| [`contrat_donnees_modele.md`](./ressources/contrat_donnees_modele.md) | La **table cible** + clauses de qualité que votre pipeline doit honorer |
-
----
-
-## 🧭 Démarche attendue
-
-### Mercredi sync (2 h)
-
-1. **Setup binôme + appropriation squelette** (30 min)
-2. **Choix de la source** dans `decisions.md` — *et pourquoi pas l'autre* ;
-   réflexe stockage appuyé sur la **grille « Stockage & échelle »**
-   (cf. [`ressources/liens_officiels.md`](./ressources/liens_officiels.md)) (15 min)
-3. **Normalisation + ingestion** premier jet (45 min)
-4. **Tour de table** 11h30 — démo + discussion versionning (30 min)
-
-### Async jeudi/vendredi matin (3 h binôme)
-
-5. **Migration Alembic** (1 h)
-6. **Tests pytest** (45 min)
-7. **README + Mermaid + tag v0.1.0-pipeline-m3** (1 h)
-8. **Finition + RDV vendredi** (15 min)
-
-→ Compétences visées : **C1 — imiter** renforcé + **C3 — transposer** (palier final).
-
----
-
 ## ✅ Conventions de code
 
 - Python 3.11+
@@ -131,17 +112,6 @@ Cf. [`./ressources/`](./ressources/) — 5 mini-cours, lecture juste-à-temps.
 - Pas de `print` (utiliser `logging` si besoin)
 - `pathlib.Path` pour les chemins
 - Tous les commits binôme : `Co-authored-by: <prénom> <email>`
-
----
-
-## 🆘 Bloqué·e·s ?
-
-1. Relisez le mini-cours de votre tâche actuelle.
-2. **Si Alembic bug** : `alembic upgrade head` doit toujours marcher. Si
-   non, supprime `data/acerox.db` et relance — la BDD se reconstruit.
-3. **Si pytest casse** : commencez par vérifier que `test_pipeline_initial.py`
-   reste vert. Si oui, votre régression est localisée — relisez vos diff.
-4. Demandez sur Discord (`fil-M3-B2`). 30 min sur un bloquant = MP voix.
 
 ---
 
