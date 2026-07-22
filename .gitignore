@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Données. Les sources à ingérer sont versionnées dans le template (l'apprenant
+# en a besoin pour coder) ; la BDD produite (*.db) reste hors commit.
+data/*.csv
+data/*.json
+data/*.log
+data/*.zip
+data/*.db
+!data/.gitkeep
+!data/produits.csv
+!data/capteurs_iot.csv
+!data/erp_export.json
+!data/capteurs_test_brut.csv
+
+# Alembic — on garde versions/ committées (sinon les migrations sont perdues)
