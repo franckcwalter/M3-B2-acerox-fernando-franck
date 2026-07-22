@@ -189,3 +189,39 @@ Tu vas comparer le **F1 du même modèle** sur ces données :
   elle a un **impact chiffrable** sur la performance métier.
 - En M6, on ira plus loin : on **réentraînera** vraiment le modèle sur des
   données fraîches. Ici tu as juste montré le maillon d'avant.
+  
+## 🏗️ Architecture de la pipeline
+
+La pipeline existante charge le référentiel produits dans SQLite.
+La nouvelle ingestion IoT charge le fichier `capteurs_iot.csv`, valide son contrat, convertit les types, supprime les doublons et écarte les mesures du capteur défaillant avant insertion.
+
+```mermaid
+flowchart LR
+    PRODUITS["data/produits.csv"] --> PIPELINE["Pipeline existante<br/>src.pipeline_existante"]
+    PIPELINE --> PRODUIT_ORM["Modèle SQLAlchemy<br/>Produit"]
+
+    IOT["data/capteurs_iot.csv<br/>51 000 lignes"] --> LOAD["Chargement pandas"]
+    LOAD --> VALIDATE["Validation du contrat<br/>colonnes et manquants"]
+    VALIDATE --> TYPES["Conversion des types<br/>DateTime, Integer, Float"]
+    TYPES --> DEDUP["Déduplication<br/>timestamp + sensor_id"]
+    DEDUP --> FILTER["Exclusion du capteur défaillant<br/>SROU-L3-T01"]
+    FILTER --> IDEMPOTENT["Filtrage des mesures<br/>déjà présentes"]
+    IDEMPOTENT --> IOT_ORM["Modèle SQLAlchemy<br/>MesureIoT"]
+
+    ALEMBIC["Migrations Alembic<br/>upgrade / downgrade"] --> DB[("SQLite<br/>data/acerox.db")]
+    PRODUIT_ORM --> DB
+    IOT_ORM --> DB
+
+    DB --> MODEL["Modèle de prédiction<br/>de défauts Acerox"]
+```
+
+### Étapes de l’ingestion IoT
+
+1. Le fichier `data/capteurs_iot.csv` est chargé dans un DataFrame pandas.
+2. La présence des colonnes obligatoires est vérifiée avant toute écriture en base.
+3. `timestamp`, `line_id`, `temperature_c`, `vibration_mms` et `debit_uh` sont convertis vers les types attendus.
+4. Les doublons sont supprimés selon la clé métier `(timestamp, sensor_id)`.
+5. Les mesures du capteur défaillant `SROU-L3-T01` sont écartées et comptabilisées dans les logs.
+6. Les clés déjà présentes dans SQLite sont ignorées afin de garantir une ingestion idempotente.
+7. Les nouvelles mesures sont insérées dans la table `mesures_iot` avec SQLAlchemy.
+8. Alembic versionne le schéma et permet de créer ou retirer la nouvelle table de manière réversible.
