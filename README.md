@@ -61,6 +61,30 @@ Le rollback (`downgrade -1`) supprime la table `mesures_iot` et ramène la BDD
 
 ---
 
+## 🧪 Tests
+
+Les tests s'appuient sur une BDD SQLite éphémère par test (`tests/conftest.py`) :
+ils n'accèdent jamais à la base de production `data/acerox.db`.
+
+```bash
+# Lancer toute la suite
+pytest -v
+
+# Un seul fichier
+pytest tests/test_ingest.py -v
+
+# Un seul test
+pytest tests/test_ingest.py::test_ingestion_valide_et_idempotente -v
+```
+
+| Fichier | Ce qu'il vérifie |
+|---|---|
+| `tests/test_migration.py` | Après création du schéma, la table `mesures_iot` existe et sa contrainte d'unicité `(timestamp, sensor_id)` est bien présente en base. |
+| `tests/test_ingest.py` | L'ingestion insère le bon nombre de lignes, ne crée aucun doublon si on la relance (idempotence), conserve une vibration manquante en `NULL`, et rejette par une exception un fichier malformé ou absent sans modifier la base. |
+| `tests/test_pipeline_initial.py` | Test de non-régression fourni avec le squelette (à ne pas modifier) : s'il échoue, c'est que votre code a cassé la pipeline `produits` existante. |
+
+---
+
 ## 📁 Structure du repo
 
 ```
